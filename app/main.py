@@ -2,13 +2,16 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.database import Base, engine
+from app.database import Base, SessionLocal, engine
 from app.docs import openapi_schema, swagger_ui
+from app.seed import seed_database
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    with SessionLocal() as session:
+        seed_database(session)
     yield
 
 
@@ -29,4 +32,3 @@ app.add_api_route("/openapi.json", openapi_schema, include_in_schema=False)
 @app.get("/health", tags=["System"], summary="Check service health")
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
-
