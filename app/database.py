@@ -11,7 +11,9 @@ class Base(DeclarativeBase):
 
 
 def create_database_engine(database_url: str):
-    connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
+    connect_args = (
+        {"check_same_thread": False} if database_url.startswith("sqlite") else {}
+    )
     return create_engine(database_url, connect_args=connect_args)
 
 
@@ -22,4 +24,3 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 def get_db() -> Generator[Session, None, None]:
     with SessionLocal() as session:
         yield session
-
