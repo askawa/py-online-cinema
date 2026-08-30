@@ -1,0 +1,2 @@
+"""Online Cinema application package."""
+
