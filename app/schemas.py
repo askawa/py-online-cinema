@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 
 
 class NamedEntityRead(BaseModel):
@@ -29,6 +29,10 @@ class MovieRead(BaseModel):
     stars: list[NamedEntityRead]
     directors: list[NamedEntityRead]
 
+    @field_serializer("gross", "price", when_used="json")
+    def serialize_decimal(self, value: Decimal | None) -> float | None:
+        return float(value) if value is not None else None
+
 
 class MoviePage(BaseModel):
     items: list[MovieRead]
@@ -40,4 +44,3 @@ class MoviePage(BaseModel):
 
 class GenreWithMovieCount(NamedEntityRead):
     movie_count: int
-

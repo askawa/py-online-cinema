@@ -49,6 +49,8 @@ def test_movie_details_include_related_data(client: TestClient) -> None:
     assert response.status_code == 200
     data = response.json()
     assert data["name"] == "Inception"
+    assert isinstance(data["price"], float)
+    assert isinstance(data["gross"], float)
     assert data["certification"]["name"] == "PG-13"
     assert {genre["name"] for genre in data["genres"]} == {"Action", "Sci-Fi"}
     assert data["directors"][0]["name"] == "Christopher Nolan"
@@ -69,6 +71,8 @@ def test_missing_movie_returns_404(client: TestClient) -> None:
         ("ruthless", "Whiplash"),
         ("DiCaprio", "Inception"),
         ("Villeneuve", "Arrival"),
+        ("Daniel Craig", "Knives Out"),
+        ("Rumi Hiiragi", "Spirited Away"),
     ],
 )
 def test_searches_across_supported_fields(
