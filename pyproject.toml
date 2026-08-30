@@ -1,21 +1,25 @@
-[tool.poetry]
+[project]
 name = "online-cinema"
 version = "0.1.0"
 description = "A compact Online Cinema catalog API"
-authors = ["askawa <ask_awa@icloud.com>"]
+authors = [{ name = "askawa", email = "ask_awa@icloud.com" }]
+requires-python = ">=3.12,<4.0"
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "sqlalchemy>=2.0.0,<3.0.0",
+    "uvicorn[standard]>=0.34.0,<1.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0,<1.0.0",
+    "pytest>=8.4.0,<9.0.0",
+    "pytest-cov>=6.0.0,<8.0.0",
+    "ruff>=0.12.0,<1.0.0",
+]
+
+[tool.poetry]
 package-mode = false
-
-[tool.poetry.dependencies]
-python = ">=3.12,<4.0"
-fastapi = "^0.115.0"
-sqlalchemy = "^2.0.0"
-uvicorn = { version = "^0.34.0", extras = ["standard"] }
-
-[tool.poetry.group.dev.dependencies]
-httpx = "^0.28.0"
-pytest = "^8.4.0"
-pytest-cov = "^6.0.0"
-ruff = "^0.12.0"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
@@ -23,6 +27,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-markers --cov=app --cov-report=term-missing --cov-fail-under=90"
 
 [tool.coverage.run]
@@ -35,4 +40,3 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
-
