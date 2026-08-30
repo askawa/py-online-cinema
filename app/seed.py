@@ -1,13 +1,14 @@
 from decimal import Decimal
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.models import Certification, Director, Genre, Movie, Star
 
 
 def seed_database(session: Session) -> None:
     if session.scalar(select(func.count(Movie.id))):
+        repair_legacy_seed_cast(session)
         return
 
     certifications = {
@@ -43,13 +44,13 @@ def seed_database(session: Session) -> None:
         name: Star(name=name)
         for name in (
             "Amy Adams",
-            "Edward Norton",
+            "Daniel Craig",
             "J.K. Simmons",
             "Keanu Reeves",
             "Leonardo DiCaprio",
             "Ralph Fiennes",
             "Song Kang-ho",
-            "Tony Leung Chiu-wai",
+            "Rumi Hiiragi",
         )
     }
 
@@ -114,7 +115,7 @@ def seed_database(session: Session) -> None:
             "certification": "PG",
             "genres": ("Animation", "Fantasy"),
             "directors": ("Hayao Miyazaki",),
-            "stars": ("Tony Leung Chiu-wai",),
+            "stars": ("Rumi Hiiragi",),
         },
         {
             "name": "Whiplash",
@@ -159,7 +160,7 @@ def seed_database(session: Session) -> None:
             "certification": "PG-13",
             "genres": ("Comedy", "Mystery"),
             "directors": ("Rian Johnson",),
-            "stars": ("Edward Norton",),
+            "stars": ("Daniel Craig",),
         },
         {
             "name": "The Grand Budapest Hotel",
@@ -202,3 +203,40 @@ def seed_database(session: Session) -> None:
         )
         session.add(movie)
     session.commit()
+
+
+def repair_legacy_seed_cast(session: Session) -> None:
+    corrections = (
+        ("Knives Out", "Edward Norton", "Daniel Craig"),
+        ("Spirited Away", "Tony Leung Chiu-wai", "Rumi Hiiragi"),
+    )
+    changed = False
+
+    for movie_name, old_star_name, new_star_name in corrections:
+        movie = session.scalar(
+            select(Movie)
+            .where(Movie.name == movie_name)
+            .options(selectinload(Movie.stars))
+        )
+        if movie is None:
+            continue
+
+        old_star = next(
+            (star for star in movie.stars if star.name == old_star_name),
+            None,
+        )
+        if old_star is None:
+            continue
+
+        new_star = session.scalar(select(Star).where(Star.name == new_star_name))
+        if new_star is None:
+            new_star = Star(name=new_star_name)
+            session.add(new_star)
+
+        movie.stars.remove(old_star)
+        if new_star not in movie.stars:
+            movie.stars.append(new_star)
+        changed = True
+
+    if changed:
+        session.commit()
