@@ -92,7 +92,9 @@ def seed_database(session: Session) -> None:
             "votes": 1_000_000,
             "meta_score": 96.0,
             "gross": Decimal("263000000.00"),
-            "description": "A struggling family enters the lives of a wealthy household.",
+            "description": (
+                "A struggling family enters the lives of a wealthy household."
+            ),
             "price": Decimal("7.49"),
             "certification": "R",
             "genres": ("Drama", "Thriller"),
@@ -176,9 +178,12 @@ def seed_database(session: Session) -> None:
         },
     )
 
-    session.add_all(
-        [*certifications.values(), *genres.values(), *directors.values(), *stars.values()]
-    )
+    session.add_all([
+        *certifications.values(),
+        *genres.values(),
+        *directors.values(),
+        *stars.values(),
+    ])
     for data in movie_data:
         movie = Movie(
             name=data["name"],
@@ -197,4 +202,3 @@ def seed_database(session: Session) -> None:
         )
         session.add(movie)
     session.commit()
-

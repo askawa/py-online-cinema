@@ -106,7 +106,7 @@ def build_movie_page(
 def validate_imdb_range(min_imdb: float | None, max_imdb: float | None) -> None:
     if min_imdb is not None and max_imdb is not None and min_imdb > max_imdb:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="min_imdb cannot be greater than max_imdb",
         )
 
